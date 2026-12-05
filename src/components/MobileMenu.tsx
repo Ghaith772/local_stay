@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Button } from "@/components/Button";
-import { categoryLinks, companyLinks, loginLink, registerLink } from "@/lib/nav";
+import { AccountActions } from "@/components/AccountActions";
+import { categoryLinks, companyLinks } from "@/lib/nav";
 
 /** قائمة الهاتف: زر فتح/إغلاق + لوحة الروابط. العنصر التفاعلي الوحيد في الترويسة. */
 export function MobileMenu() {
@@ -33,14 +33,7 @@ export function MobileMenu() {
                 {item.label}
               </Link>
             ))}
-            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
-              <Button href={loginLink.href} variant="outline" className="sm:flex-1" onClick={close}>
-                {loginLink.label}
-              </Button>
-              <Button href={registerLink.href} className="sm:flex-1" onClick={close}>
-                {registerLink.label}
-              </Button>
-            </div>
+            <AccountActions variant="menu" onNavigate={close} />
           </nav>
         </div>
       )}

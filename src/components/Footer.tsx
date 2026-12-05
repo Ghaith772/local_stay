@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Container } from "@/components/Container";
-import { accountLinks, categoryLinks, companyLinks } from "@/lib/nav";
+import { AccountActions } from "@/components/AccountActions";
+import { categoryLinks, companyLinks } from "@/lib/nav";
 
 export function Footer() {
   return (
@@ -44,15 +45,7 @@ export function Footer() {
 
         <div>
           <p className="footer-heading">حسابك</p>
-          <ul className="flex flex-col gap-2">
-            {accountLinks.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className="footer-link">
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <AccountActions variant="footer" />
         </div>
       </Container>
 

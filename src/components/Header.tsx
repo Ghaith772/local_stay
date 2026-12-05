@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Button } from "@/components/Button";
 import { Container } from "@/components/Container";
 import { MobileMenu } from "@/components/MobileMenu";
-import { categoryLinks, companyLinks, loginLink, registerLink } from "@/lib/nav";
+import { AccountActions } from "@/components/AccountActions";
+import { categoryLinks, companyLinks } from "@/lib/nav";
 
 /** الترويسة: الشعار + الأقسام الثلاثة بالترتيب + من نحن واتصل بنا + تسجيل الدخول وإنشاء حساب + قائمة الهاتف. */
 export function Header() {
@@ -25,10 +25,7 @@ export function Header() {
 
           <div className="flex items-center gap-2">
             <div className="hidden items-center gap-2 lg:flex">
-              <Button href={loginLink.href} variant="outline">
-                {loginLink.label}
-              </Button>
-              <Button href={registerLink.href}>{registerLink.label}</Button>
+              <AccountActions variant="header" />
             </div>
             <MobileMenu />
           </div>
