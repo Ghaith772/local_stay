@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
-import { Button } from "@/components/Button";
+import { AuthSubmit } from "@/components/AuthSubmit";
 import { Input } from "@/components/Input";
 import { authErrorMessage } from "@/lib/auth-error";
 import { createBrowserSupabase } from "@/lib/supabase/client";
@@ -57,11 +57,12 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
   }
 
   return (
-    <form className="card auth-card" onSubmit={onSubmit} noValidate>
+    <form className="support-form" onSubmit={onSubmit} noValidate>
       <Input
         label="البريد الإلكتروني"
         name="email"
         type="email"
+        dir="ltr"
         autoComplete="email"
         required
         value={email}
@@ -76,11 +77,9 @@ export function LoginForm({ nextPath }: { nextPath: string }) {
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
-      {error ? <p className="field-error">{error}</p> : null}
-      <Button type="submit" disabled={pending}>
-        {pending ? "جارٍ الدخول…" : "تسجيل الدخول"}
-      </Button>
-      <p className="text-sm leading-7 text-ink/80">
+      {error ? <p className="support-form-error" role="alert">{error}</p> : null}
+      <AuthSubmit pending={pending} label="تسجيل الدخول" pendingLabel="جارٍ الدخول…" />
+      <p className="auth-switch">
         ليس لديك حساب؟{" "}
         <Link href={registerLink.href} className="font-semibold text-olive underline-offset-4 hover:underline">
           {registerLink.label}

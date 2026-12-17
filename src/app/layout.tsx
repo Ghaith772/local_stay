@@ -15,8 +15,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="ar" dir="rtl">
       <body className="flex min-h-dvh flex-col">
+        <a href="#main-content" className="skip-link">انتقل إلى المحتوى</a>
         <Header />
-        <main className="page-enter flex-1">{children}</main>
+        <main id="main-content" tabIndex={-1} className="site-main page-enter flex-1">{children}</main>
         <Footer />
       </body>
     </html>
