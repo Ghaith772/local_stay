@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
+import { AuthSubmit } from "@/components/AuthSubmit";
 import { Button } from "@/components/Button";
 import { Input } from "@/components/Input";
 import { authErrorMessage } from "@/lib/auth-error";
@@ -83,11 +84,10 @@ export function RegisterForm() {
 
   if (sentEmail) {
     return (
-      <div className="message-success" role="status">
-        <p className="section-kicker">تم إنشاء الحساب</p>
+      <div className="message-success support-response" role="status">
         <h2 className="text-2xl">أكّد بريدك الإلكتروني</h2>
         <p className="leading-8">
-          أرسلنا رسالة إلى {sentEmail}. افتح الرابط فيها لإكمال التسجيل، ثم سجّل الدخول.
+          أرسلنا رسالة إلى <bdi>{sentEmail}</bdi>. افتح الرابط فيها لإكمال التسجيل، ثم سجّل الدخول.
         </p>
         <Button href={loginLink.href} variant="outline">
           {loginLink.label}
@@ -97,7 +97,7 @@ export function RegisterForm() {
   }
 
   return (
-    <form className="card auth-card" onSubmit={onSubmit} noValidate>
+    <form className="support-form" onSubmit={onSubmit} noValidate>
       <Input
         label="الاسم"
         name="name"
@@ -110,6 +110,7 @@ export function RegisterForm() {
         label="البريد الإلكتروني"
         name="email"
         type="email"
+        dir="ltr"
         autoComplete="email"
         required
         value={email}
@@ -119,11 +120,13 @@ export function RegisterForm() {
         label="كلمة المرور"
         name="password"
         type="password"
+        aria-describedby="register-password-hint"
         autoComplete="new-password"
         required
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
+      <p id="register-password-hint" className="support-field-hint">٦ أحرف على الأقل.</p>
       <Input
         label="تأكيد كلمة المرور"
         name="confirm"
@@ -133,11 +136,9 @@ export function RegisterForm() {
         value={confirm}
         onChange={(event) => setConfirm(event.target.value)}
       />
-      {error ? <p className="field-error">{error}</p> : null}
-      <Button type="submit" disabled={pending}>
-        {pending ? "جارٍ إنشاء الحساب…" : "إنشاء حساب"}
-      </Button>
-      <p className="text-sm leading-7 text-ink/80">
+      {error ? <p className="support-form-error" role="alert">{error}</p> : null}
+      <AuthSubmit pending={pending} label="إنشاء حساب" pendingLabel="جارٍ إنشاء الحساب…" />
+      <p className="auth-switch">
         لديك حساب؟{" "}
         <Link href={loginLink.href} className="font-semibold text-olive underline-offset-4 hover:underline">
           {loginLink.label}

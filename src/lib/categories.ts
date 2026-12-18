@@ -11,16 +11,16 @@ type CategoryDetails = {
 
 const details: Record<CategoryId, CategoryDetails> = {
   apartments: {
-    description: "شقق ومنازل جاهزة للسكن في مختلف المدن، بإيجار يومي أو أسبوعي أو شهري أو سنوي.",
-    image: null,
+    description: "نماذج لإقامات مفروشة داخل المدن السورية.",
+    image: "/images/home/category-apartments.webp",
   },
   farms: {
-    description: "مزارع واسعة بعيدة عن الزحام للعائلات والمناسبات وقضاء عطلة هادئة بين الطبيعة.",
-    image: null,
+    description: "مساحات ريفية بين البساتين والطبيعة.",
+    image: "/images/home/category-farms.webp",
   },
   chalets: {
-    description: "شاليهات مريحة للاستجمام وقضاء عطلة نهاية الأسبوع مع العائلة والأصدقاء.",
-    image: null,
+    description: "إقامات للعطلات قرب البحر أو في الطبيعة.",
+    image: "/images/home/category-chalets.webp",
   },
 };
 

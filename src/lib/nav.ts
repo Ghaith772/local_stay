@@ -24,7 +24,3 @@ export const companyLinks: NavItem[] = [aboutLink, contactLink];
 
 export const loginLink: NavItem = { label: "تسجيل الدخول", href: "/login" };
 export const registerLink: NavItem = { label: "إنشاء حساب", href: "/register" };
-export const verifyLink: NavItem = { label: "توثيق السجل التجاري", href: "/verify-business" };
-
-/** روابط الحساب (التذييل). */
-export const accountLinks: NavItem[] = [loginLink, registerLink, verifyLink];

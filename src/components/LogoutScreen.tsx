@@ -28,8 +28,9 @@ export function LogoutScreen() {
   }, [router]);
 
   return (
-      <div className="card auth-card" role="status">
-      <p className="leading-8">{message}</p>
+    <div className="logout-status" role="status">
+      <span className="support-progress-mark" aria-hidden="true" />
+      <p>{message}</p>
     </div>
   );
 }

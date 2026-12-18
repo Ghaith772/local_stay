@@ -567,14 +567,24 @@ export function apartmentById(id: string): Apartment | undefined {
   return apartments.find((item) => item.id === id);
 }
 
-export function apartmentsHref(values: ApartmentFilterValues, apartmentId?: string): string {
-  const params = new URLSearchParams();
-  params.set("category", apartmentCategory);
+function addApartmentFilters(params: URLSearchParams, values: ApartmentFilterValues): void {
   for (const key of filterKeys) {
     if (values[key]) params.set(key, values[key]);
   }
+}
+
+export function apartmentsHref(values: ApartmentFilterValues, apartmentId?: string): string {
+  const params = new URLSearchParams({ category: apartmentCategory });
+  addApartmentFilters(params, values);
   if (apartmentId) params.set("apartment", apartmentId);
   return `/properties?${params.toString()}`;
+}
+
+export function apartmentHref(id: string, values?: ApartmentFilterValues): string {
+  const params = new URLSearchParams();
+  if (values) addApartmentFilters(params, values);
+  const query = params.toString();
+  return `/properties/${encodeURIComponent(id)}${query ? `?${query}` : ""}`;
 }
 
 const numberFormat = new Intl.NumberFormat("ar-SY");

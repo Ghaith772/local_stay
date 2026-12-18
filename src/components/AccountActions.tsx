@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { Button } from "@/components/Button";
 import { createBrowserSupabase } from "@/lib/supabase/client";
-import { loginLink, registerLink, verifyLink } from "@/lib/nav";
+import { loginLink, registerLink } from "@/lib/nav";
 import Link from "next/link";
 
 type Variant = "header" | "menu" | "footer";
@@ -46,7 +46,7 @@ export function AccountActions({ variant, onNavigate }: { variant: Variant; onNa
 
   if (variant === "footer") {
     return (
-      <ul className="flex flex-col gap-2">
+      <ul className="footer-links">
         {user ? (
           <li>
             <button type="button" className="footer-button" onClick={logout} disabled={pending}>
@@ -67,22 +67,17 @@ export function AccountActions({ variant, onNavigate }: { variant: Variant; onNa
             </li>
           </>
         )}
-        <li>
-          <Link href={verifyLink.href} className="footer-link">
-            {verifyLink.label}
-          </Link>
-        </li>
       </ul>
     );
   }
 
   if (!user) {
     return (
-      <div className={variant === "menu" ? "mt-2 flex flex-col gap-2 sm:flex-row" : "flex items-center gap-2"}>
-        <Button href={loginLink.href} variant="outline" className={variant === "menu" ? "sm:flex-1" : undefined} onClick={onNavigate}>
+      <div className={`account-actions account-actions-${variant}`}>
+        <Button href={loginLink.href} variant="outline" onClick={onNavigate}>
           {loginLink.label}
         </Button>
-        <Button href={registerLink.href} className={variant === "menu" ? "sm:flex-1" : undefined} onClick={onNavigate}>
+        <Button href={registerLink.href} onClick={onNavigate}>
           {registerLink.label}
         </Button>
       </div>
@@ -90,9 +85,9 @@ export function AccountActions({ variant, onNavigate }: { variant: Variant; onNa
   }
 
   return (
-    <div className={variant === "menu" ? "mt-2 flex flex-col gap-2" : "flex items-center gap-2"}>
-      <span className="account-name">{displayName(user)}</span>
-      <Button type="button" variant="outline" onClick={logout} disabled={pending} className={variant === "menu" ? "w-full" : undefined}>
+    <div className={`account-actions account-actions-${variant}`}>
+      <span className="account-name" title={displayName(user)}>{displayName(user)}</span>
+      <Button type="button" variant="outline" onClick={logout} disabled={pending}>
         {pending ? "جارٍ الخروج…" : "تسجيل الخروج"}
       </Button>
     </div>

@@ -1,10 +1,14 @@
 import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
 import { ApartmentCard } from "@/components/ApartmentCard";
 import { ApartmentFilters } from "@/components/ApartmentFilters";
 import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
-import { Section } from "@/components/Section";
+import { Container } from "@/components/Container";
+import { categories } from "@/lib/categories";
+import { categoryLinks } from "@/lib/nav";
 import {
   apartmentById,
   apartmentCategory,
@@ -19,7 +23,7 @@ import {
   formatNightlyPrice,
   formatNights,
   formatRentTypes,
-  groupApartments,
+  emptyApartmentFilters,
   parseApartmentSearch,
   type Apartment,
 } from "@/lib/apartments";
@@ -38,42 +42,10 @@ export async function generateMetadata({ searchParams }: PropertiesPageProps): P
     return { title: "العقارات" };
   }
   return {
-    title: "اكتشف شقتك القادمة في سوريا",
+    title: "الشقق والمنازل",
     description: "نماذج توضيحية لشقق ومنازل داخل سوريا، مع بحث حسب المدينة والتواريخ والضيوف والسعر ونوع الإيجار.",
   };
 }
-
-const sections: Array<{
-  key: "featured" | "today" | "family" | "major" | "latest";
-  title: string;
-  text: string;
-}> = [
-  {
-    key: "featured",
-    title: "شقق مميزة",
-    text: "مجموعة نماذج اختيرت للعرض في أعلى الصفحة، من دون تقييمات أو شارات توثيق.",
-  },
-  {
-    key: "today",
-    title: "شقق متاحة اليوم",
-    text: "هذه مجموعة نماذج لإقامة قصيرة. التواريخ في البحث لا تؤكد أن الشقة متاحة اليوم أو في أي يوم محدد.",
-  },
-  {
-    key: "family",
-    title: "شقق عائلية",
-    text: "نماذج تتسع لخمسة ضيوف أو أكثر.",
-  },
-  {
-    key: "major",
-    title: "شقق في المدن الرئيسية",
-    text: "نماذج داخل دمشق وحلب وحمص واللاذقية وطرطوس.",
-  },
-  {
-    key: "latest",
-    title: "أحدث الشقق",
-    text: "أحدث ستة نماذج ضمن نتيجة البحث حسب تاريخ إضافتها إلى هذه القائمة التوضيحية.",
-  },
-];
 
 function ApartmentDetail({ apartment, closeHref }: { apartment: Apartment; closeHref: string }) {
   return (
@@ -121,94 +93,116 @@ function ApartmentDetail({ apartment, closeHref }: { apartment: Apartment; close
 export default async function PropertiesPage({ searchParams }: PropertiesPageProps) {
   const raw = await searchParams;
   const category = firstParam(raw.category);
-
-  if (category !== apartmentCategory) {
-    return (
-      <div className="home">
-        <Section>
-          <div className="page-banner">
-            <Badge>العقارات</Badge>
-            <h1 className="text-3xl sm:text-4xl">هذا القسم غير جاهز بعد</h1>
-            <p className="max-w-2xl leading-8">صفحة الشقق والمنازل هي المتاحة حالياً ضمن قائمة العقارات.</p>
-            <Button href={`/properties?category=${apartmentCategory}`}>الانتقال إلى الشقق</Button>
-          </div>
-        </Section>
-      </div>
-    );
-  }
-
+  const selectedCategory = categoryLinks.find((item) => item.id === category);
+  const bannerImage = categories.find((item) => item.id === category)?.image ?? "/images/home/category-apartments.webp";
+  const apartmentsPath = apartmentsHref(emptyApartmentFilters());
+  const isApartmentCategory = category === apartmentCategory;
   const search = parseApartmentSearch(raw);
-  const matches = filterApartments(apartments, search);
-  const groups = groupApartments(matches);
-  const selected = search.values.apartment ? apartmentById(search.values.apartment) : undefined;
-  const detailHref = (id: string) => `${apartmentsHref(search.values, id)}#apartment-detail`;
-  const errorMessages = [search.errors.place, search.errors.dates, search.errors.price, search.errors.rent].filter(Boolean);
+  const { governorate, city } = search.values;
+  const place = [city, governorate].filter(Boolean).join("، ") || "كل المحافظات";
+  const matches = isApartmentCategory ? filterApartments(apartments, search) : [];
+  const selected = isApartmentCategory && search.values.apartment ? apartmentById(search.values.apartment) : undefined;
+  const errors = Object.values(search.errors).filter(Boolean);
 
   return (
-    <div className="home">
-      <Section>
-        <div className="page-banner">
-          <Badge>الشقق والمنازل</Badge>
-          <h1 className="max-w-3xl text-3xl sm:text-4xl lg:text-5xl">اكتشف شقتك القادمة في سوريا</h1>
-          <p className="max-w-2xl leading-8 sm:text-lg">
-            تصفّح نماذج شقق ومنازل داخل المدن السورية، ثم ضيّق البحث بالمحافظة والمدينة والتواريخ وعدد الضيوف وغرف النوم
-            والسعر ونوع الإيجار.
-          </p>
-        </div>
-      </Section>
+    <div className="property-catalog">
+      <Container className="catalog-shell">
+        <nav className="catalog-breadcrumb" aria-label="مسار التنقل">
+          <ol>
+            <li><Link href="/">الرئيسية</Link></li>
+            {selectedCategory ? <li><Link href="/properties">العقارات</Link></li> : null}
+            <li aria-current="page">{selectedCategory?.label ?? "العقارات"}</li>
+          </ol>
+        </nav>
 
-      <Section className="pt-0 sm:pt-0 lg:pt-0">
-        <ApartmentFilters values={search.values} />
-      </Section>
+        <section className="catalog-banner" aria-labelledby="catalog-title">
+          <div className="catalog-banner-copy">
+            <p className="catalog-kicker"><span aria-hidden="true" /> اكتشف إقامتك</p>
+            <h1 id="catalog-title">{selectedCategory?.label ?? "تصفّح العقارات"}</h1>
+            {isApartmentCategory ? (
+              <p>نماذج إقامات مفروشة في <strong>{place}</strong>.</p>
+            ) : (
+              <p>استكشف أقسام الإقامات في سوريا واختر نوع العقار.</p>
+            )}
+          </div>
+          <div className="catalog-banner-media" aria-hidden="true">
+            <Image src={bannerImage} alt="" fill loading="eager" sizes="(min-width: 80rem) 600px, (min-width: 48rem) 46vw, 59vw" className="catalog-banner-photo" />
+            <span>صورة توضيحية</span>
+          </div>
+        </section>
 
-      <Section className="pt-0 sm:pt-0 lg:pt-0">
-        <div className="flex flex-col gap-4">
-          <p className="listing-note" role="status">
-            القوائم التالية بيانات توضيحية وليست إعلانات حقيقية. لا تُعرض تقييمات أو توثيق أو توفر مؤكد.
-            {search.nights !== null ? ` مدة الإقامة في البحث ${formatNights(search.nights)}، وتُستخدم فقط لمقارنتها بنوع الإيجار.` : ""}
-          </p>
-          {errorMessages.map((message) => (
-            <p key={message} className="field-error" role="alert">
-              {message}
-            </p>
+        <nav className="catalog-categories" aria-label="نوع العقار">
+          {categoryLinks.map((item) => (
+            <Link key={item.id} href={item.href} aria-current={item.id === category ? "page" : undefined}>
+              {item.label}{item.id !== apartmentCategory ? <small>غير متاح حالياً</small> : null}
+            </Link>
           ))}
-          <p className="font-semibold text-olive">{formatMatchCount(matches.length)}</p>
-          {selected && !matches.some((item) => item.id === selected.id) ? (
-            <p className="field-error">هذه الشقة خارج نتائج التصفية الحالية، والتفاصيل ما زالت ظاهرة لأن رابطها مفتوح.</p>
-          ) : null}
-          {selected ? <ApartmentDetail apartment={selected} closeHref={apartmentsHref(search.values)} /> : null}
-        </div>
-      </Section>
+        </nav>
 
-      {matches.length === 0 ? (
-        <Section className="pt-0 sm:pt-0 lg:pt-0">
-          <Card className="info-card flex flex-col items-start gap-3">
-            <h2 className="text-2xl">لا توجد شقق ضمن هذه التصفية</h2>
-            <p className="leading-8">جرّب محافظة أخرى، أو أزل نوع الإيجار أو نطاق السعر.</p>
-            <Button href={`/properties?category=${apartmentCategory}`} variant="outline">
-              عرض كل النماذج
-            </Button>
-          </Card>
-        </Section>
-      ) : (
-        sections.map((section) => {
-          const items = groups[section.key];
-          if (items.length === 0) return null;
-          return (
-            <Section key={section.key} className="pt-0 sm:pt-0 lg:pt-0">
-              <div className="mb-8 flex flex-col gap-2">
-                <h2 className="text-2xl sm:text-3xl">{section.title}</h2>
-                <p className="max-w-3xl leading-8 text-ink/80">{section.text}</p>
+        {isApartmentCategory ? (
+          <div className="catalog-layout">
+            <aside aria-label="فلاتر العقارات">
+              <ApartmentFilters values={search.values} />
+            </aside>
+
+            <section id="property-results" className="catalog-results" aria-labelledby="catalog-results-title">
+              <div className="catalog-results-head">
+                <div>
+                  <h2 id="catalog-results-title">نتائج البحث</h2>
+                  <p>البيانات والأسعار والصور في هذا الكتالوج توضيحية.</p>
+                </div>
+                <p className="catalog-match-count" role="status">{formatMatchCount(matches.length)}</p>
               </div>
-              <div className="listing-grid">
-                {items.map((apartment) => (
-                  <ApartmentCard key={apartment.id} apartment={apartment} href={detailHref(apartment.id)} />
-                ))}
-              </div>
-            </Section>
-          );
-        })
-      )}
+
+              {errors.length ? (
+                <div className="catalog-validation" role="alert">
+                  <h3>راجع الفلاتر المختارة</h3>
+                  <ul>{errors.map((error) => <li key={error}>{error}</li>)}</ul>
+                </div>
+              ) : null}
+              {search.nights !== null ? (
+                <p className="catalog-date-note">مدة البحث {formatNights(search.nights)}. تُستخدم التواريخ لمقارنة مدة الإقامة بنوع الإيجار.</p>
+              ) : null}
+
+              {selected ? (
+                <div className="catalog-selected">
+                  {!matches.some((item) => item.id === selected.id) ? (
+                    <p className="catalog-date-note">هذا النموذج خارج نتائج التصفية الحالية. يمكنك رؤية تفاصيله لأن رابطه مفتوح.</p>
+                  ) : null}
+                  <ApartmentDetail apartment={selected} closeHref={apartmentsHref(search.values)} />
+                </div>
+              ) : null}
+
+              {matches.length ? (
+                <div className="catalog-grid">
+                  {matches.map((apartment) => (
+                    <ApartmentCard
+                      key={apartment.id}
+                      apartment={apartment}
+                      filters={search.values}
+                      sizes="(min-width: 80rem) 300px, (min-width: 64rem) 36vw, (min-width: 40rem) 47vw, 94vw"
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="catalog-state">
+                  <span className="catalog-state-mark" aria-hidden="true" />
+                  <h3>لا توجد إقامات مطابقة</h3>
+                  <p>جرّب تغيير المنطقة أو توسيع نطاق السعر، أو امسح الفلاتر لعرض كل النماذج.</p>
+                  <Button href={apartmentsPath} variant="outline">عرض كل النماذج</Button>
+                </div>
+              )}
+            </section>
+          </div>
+        ) : (
+          <section className="catalog-state">
+            <span className="catalog-state-mark" aria-hidden="true" />
+            <h2>{selectedCategory ? "هذا القسم غير متاح حالياً" : "الشقق والمنازل هي القسم المتاح حالياً"}</h2>
+            <p>يمكنك تصفّح نماذج الشقق والمنازل حسب المحافظة ومدة الإيجار والسعر.</p>
+            <Button href={apartmentsPath}>تصفّح الشقق والمنازل</Button>
+          </section>
+        )}
+      </Container>
     </div>
   );
 }

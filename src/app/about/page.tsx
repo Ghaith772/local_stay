@@ -1,101 +1,78 @@
 import type { Metadata } from "next";
-import { Badge } from "@/components/Badge";
+import Image from "next/image";
+import Link from "next/link";
 import { Button } from "@/components/Button";
-import { Card } from "@/components/Card";
-import { Section } from "@/components/Section";
-import { contactLink } from "@/lib/nav";
+import { Container } from "@/components/Container";
+import { cityBySlug } from "@/lib/cities";
+import { categoryLinks, contactLink } from "@/lib/nav";
 
 export const metadata: Metadata = {
   title: "من نحن",
-  description: "تعرّف على Local Stay، منصة تأجير العقارات السكنية والترفيهية داخل سوريا.",
+  description: "تعرّف على Local Stay وتصفّح نماذج الإقامة المفروشة في المدن السورية.",
 };
 
-const offers = [
-  {
-    title: "بحث واضح",
-    text: "شقق ومنازل ومزارع وشاليهات، بإيجار يومي أو أسبوعي أو شهري أو سنوي.",
-  },
-  {
-    title: "ثقة أوضح",
-    text: "يمكن للمالكين والمكاتب توثيق السجل التجاري والحصول على شارة «موثّق».",
-  },
-  {
-    title: "تجربة عربية",
-    text: "واجهة عربية بسيطة للمقيمين والمغتربين والسياح الباحثين عن إقامة داخل سوريا.",
-  },
-];
-
 const audiences = [
-  { title: "المقيمون", text: "لإيجاد سكن يناسب مدة الإقامة والمدينة." },
-  { title: "المغتربون", text: "للعودة في زيارة والعثور على مكان جاهز قبل الوصول." },
-  { title: "السياح", text: "لقضاء أيام أو عطلة في شقة أو مزرعة أو شاليه." },
-  { title: "المالكون والمكاتب", text: "لعرض العقار وكسب ثقة المستأجرين عبر التوثيق." },
+  { title: "المقيمون", description: "لمن يستكشف سكنًا مفروشًا في مدينة سورية للعمل أو الدراسة أو الزيارة." },
+  { title: "المغتربون", description: "لمن يخطّط لزيارة الأهل ويريد التعرّف على الأحياء وخيارات الإقامة قبل السفر." },
+  { title: "زوّار سوريا", description: "لمن يستكشف وجهة جديدة ويقارن بين المواقع والسعة والمرافق." },
 ];
 
 export default function AboutPage() {
+  const damascus = cityBySlug("damascus");
+
   return (
-    <div className="home">
-      <Section>
-        <div className="page-banner">
-          <Badge className="reveal">من نحن</Badge>
-          <h1 className="reveal reveal-1 max-w-3xl text-3xl sm:text-4xl lg:text-5xl">
-            مكان إقامة أوضح داخل سوريا
-          </h1>
-          <p className="reveal reveal-2 max-w-2xl leading-8 sm:text-lg">
-            Local Stay منصة متخصصة في تأجير العقارات السكنية والترفيهية داخل سوريا. نجمع الشقق والمنازل والمزارع
-            والشاليهات في مكان واحد، حتى يجد الباحث إقامة تناسبه ويقدّم المالك عقاره بوضوح.
-          </p>
+    <Container className="support-shell about-shell">
+      <section className="about-hero" aria-labelledby="about-title">
+        <div className="about-hero-copy">
+          <p className="support-annotation">عن Local Stay</p>
+          <h1 id="about-title">بيتك وين ما كنت</h1>
+          <p>من ضيافة البيوت السورية إلى تفاصيل أحيائها، صُمّمت <bdi className="whitespace-nowrap">Local Stay</bdi> لتسهيل استكشاف الإقامات المفروشة داخل سوريا، بواجهة عربية تبدأ من المدينة التي ترغب في زيارتها.</p>
+          <Button href="/#cities">استكشف المدن <span aria-hidden="true">←</span></Button>
         </div>
-      </Section>
+        {damascus ? (
+          <figure className="about-photo">
+            <Image src={damascus.image} alt={damascus.imageAlt} fill sizes="(min-width: 80rem) 585px, (min-width: 48rem) 46vw, 93vw" loading="eager" fetchPriority="high" className="support-cover" />
+            <figcaption>
+              <span>{damascus.subtitle}</span>
+              <span dir="ltr"><a href={damascus.credit.source}>{damascus.credit.author}</a> · <a href={damascus.credit.licenseUrl}>{damascus.credit.license}</a></span>
+            </figcaption>
+          </figure>
+        ) : null}
+      </section>
 
-      <Section className="pt-0 sm:pt-0 lg:pt-0">
-        <div className="mb-8 flex flex-col gap-2">
-          <p className="section-kicker reveal">ماذا نقدّم</p>
-          <h2 className="reveal reveal-1 text-2xl sm:text-3xl">منصة للإقامة وللعرض</h2>
+      <section className="about-capabilities" aria-labelledby="about-capabilities-title">
+        <div className="support-heading">
+          <h2 id="about-capabilities-title">ما يمكنك تصفّحه اليوم</h2>
+          <p>تصفّح صفحات المدن وصفِّ نماذج الإقامة حسب الموقع والسعة والسعر ونوع الإيجار. تتيح لك التفاصيل مقارنة المرافق والأسعار التوضيحية.</p>
         </div>
-        <div className="reveal-stagger grid gap-6 md:grid-cols-3">
-          {offers.map((item) => (
-            <div key={item.title} className="reveal">
-              <Card className="info-card flex flex-col gap-2">
-                <h3 className="text-xl">{item.title}</h3>
-                <p className="leading-7 text-ink/80">{item.text}</p>
-              </Card>
-            </div>
+        <ul className="about-categories">
+          {categoryLinks.map((category) => (
+            <li key={category.id}>
+              <Link href={category.href}>
+                <span><strong>{category.label}</strong><small>{category.id === "apartments" ? "نماذج متاحة للتصفّح" : "غير متاح حالياً"}</small></span>
+                <span aria-hidden="true">←</span>
+              </Link>
+            </li>
           ))}
-        </div>
-      </Section>
+        </ul>
+      </section>
 
-      <Section className="pt-0 sm:pt-0 lg:pt-0">
-        <div className="mb-8 flex flex-col gap-2">
-          <p className="section-kicker reveal">لمن هذه المنصة</p>
-          <h2 className="reveal reveal-1 text-2xl sm:text-3xl">أربعة أنواع من الزوار</h2>
-        </div>
-        <div className="reveal-stagger grid gap-6 sm:grid-cols-2">
-          {audiences.map((item) => (
-            <div key={item.title} className="reveal">
-              <Card className="info-card flex flex-col gap-2">
-                <h3 className="text-xl">{item.title}</h3>
-                <p className="leading-7 text-ink/80">{item.text}</p>
-              </Card>
-            </div>
+      <section className="about-audiences" aria-labelledby="about-audiences-title">
+        <h2 id="about-audiences-title">لمن صُمّمت Local Stay؟</h2>
+        <ul>
+          {audiences.map(({ title, description }) => (
+            <li key={title}>
+              <h3>{title}</h3>
+              <p>{description}</p>
+            </li>
           ))}
-        </div>
-      </Section>
+        </ul>
+      </section>
 
-      <Section className="pt-0 sm:pt-0 lg:pt-0">
-        <div className="feature-panel">
-          <div className="flex flex-col items-start gap-4">
-            <h2 className="text-2xl sm:text-3xl">لديك سؤال أو تريد عرض عقارك؟</h2>
-            <p className="leading-8">ابدأ من الأقسام، أو أرسل رسالة إلى فريق المنصة من صفحة اتصل بنا.</p>
-            <div className="flex flex-wrap gap-3">
-              <Button href="/#categories">تصفّح الأقسام</Button>
-              <Button href={contactLink.href} variant="outline">
-                {contactLink.label}
-              </Button>
-            </div>
-          </div>
-        </div>
-      </Section>
-    </div>
+      <div className="about-contact">
+        <p>هل لديك سؤال عن استخدام المنصة؟</p>
+        <Button href={contactLink.href} variant="outline">{contactLink.label}</Button>
+      </div>
+    </Container>
   );
 }

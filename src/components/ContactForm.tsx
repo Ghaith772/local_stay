@@ -32,7 +32,7 @@ function validate(fields: Fields): Errors {
   const errors: Errors = {};
   if (fields.name.trim().length < 2) errors.name = "اكتب اسمك.";
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(fields.email.trim())) errors.email = "اكتب بريداً إلكترونياً صحيحاً.";
-  if (fields.message.trim().length < 10) errors.message = "اكتب رسالتك في عشر أحرف على الأقل.";
+  if (fields.message.trim().length < 10) errors.message = "اكتب رسالتك في عشرة أحرف على الأقل.";
   return errors;
 }
 
@@ -58,14 +58,14 @@ export function ContactForm() {
   if (sent) {
     const topic = topics.find((item) => item.value === sent.topic)?.label ?? sent.topic;
     return (
-      <div className="message-success" role="status">
-        <p className="section-kicker">تم تسجيل الرسالة</p>
+      <div className="message-success support-response" role="status">
+        <p className="support-annotation">معاينة محلية</p>
         <h2 className="text-2xl">شكراً لك يا {sent.name.trim()}</h2>
-        <p className="leading-8">هذه نسخة من رسالتك كما كتبتها على الصفحة.</p>
+        <p>هذه نسخة من رسالتك داخل الصفحة. لم تُرسل إلى أي جهة.</p>
         <dl className="flex w-full flex-col gap-3 text-sm leading-7">
           <div>
             <dt className="font-semibold text-olive">البريد</dt>
-            <dd>{sent.email.trim()}</dd>
+            <dd><bdi>{sent.email.trim()}</bdi></dd>
           </div>
           <div>
             <dt className="font-semibold text-olive">الموضوع</dt>
@@ -91,27 +91,38 @@ export function ContactForm() {
   }
 
   return (
-    <form className="card flex flex-col gap-4" onSubmit={onSubmit} noValidate>
-      <Input
-        label="الاسم"
-        name="name"
-        autoComplete="name"
-        value={fields.name}
-        aria-invalid={errors.name ? true : undefined}
-        onChange={(event) => update("name", event.target.value)}
-      />
-      {errors.name ? <p className="field-error -mt-2">{errors.name}</p> : null}
+    <form className="support-form" onSubmit={onSubmit} noValidate aria-describedby="contact-notice">
+      <div className="contact-fields">
+        <div className="support-field">
+          <Input
+            label="الاسم"
+            name="name"
+            autoComplete="name"
+            required
+            value={fields.name}
+            aria-invalid={errors.name ? true : undefined}
+            aria-describedby={errors.name ? "contact-name-error" : undefined}
+            onChange={(event) => update("name", event.target.value)}
+          />
+          {errors.name ? <p id="contact-name-error" className="field-error" role="alert">{errors.name}</p> : null}
+        </div>
 
-      <Input
-        label="البريد الإلكتروني"
-        name="email"
-        type="email"
-        autoComplete="email"
-        value={fields.email}
-        aria-invalid={errors.email ? true : undefined}
-        onChange={(event) => update("email", event.target.value)}
-      />
-      {errors.email ? <p className="field-error -mt-2">{errors.email}</p> : null}
+        <div className="support-field">
+          <Input
+            label="البريد الإلكتروني"
+            name="email"
+            type="email"
+            dir="ltr"
+            autoComplete="email"
+            required
+            value={fields.email}
+            aria-invalid={errors.email ? true : undefined}
+            aria-describedby={errors.email ? "contact-email-error" : undefined}
+            onChange={(event) => update("email", event.target.value)}
+          />
+          {errors.email ? <p id="contact-email-error" className="field-error" role="alert">{errors.email}</p> : null}
+        </div>
+      </div>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="contact-topic" className="text-sm font-medium text-ink">
@@ -132,19 +143,22 @@ export function ContactForm() {
         </select>
       </div>
 
-      <Textarea
-        label="الرسالة"
-        name="message"
-        rows={6}
-        value={fields.message}
-        aria-invalid={errors.message ? true : undefined}
-        onChange={(event) => update("message", event.target.value)}
-      />
-      {errors.message ? <p className="field-error -mt-2">{errors.message}</p> : null}
+      <div className="support-field">
+        <Textarea
+          label="الرسالة"
+          name="message"
+          rows={5}
+          required
+          value={fields.message}
+          aria-invalid={errors.message ? true : undefined}
+          aria-describedby={errors.message ? "contact-message-error contact-message-hint" : "contact-message-hint"}
+          onChange={(event) => update("message", event.target.value)}
+        />
+        <p id="contact-message-hint" className="support-field-hint">١٠ أحرف على الأقل.</p>
+        {errors.message ? <p id="contact-message-error" className="field-error" role="alert">{errors.message}</p> : null}
+      </div>
 
-      <Button type="submit" className="sm:self-start">
-        إرسال الرسالة
-      </Button>
+      <Button type="submit">معاينة الرسالة</Button>
     </form>
   );
 }
