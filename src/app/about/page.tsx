@@ -49,7 +49,7 @@ export default function AboutPage() {
           {categoryLinks.map((category) => (
             <li key={category.id}>
               <Link href={category.href}>
-                <span><strong>{category.label}</strong><small>{category.id === "apartments" ? "نماذج متاحة للتصفّح" : "غير متاح حالياً"}</small></span>
+                <span><strong>{category.label}</strong><small>نماذج متاحة للتصفّح</small></span>
                 <span aria-hidden="true">←</span>
               </Link>
             </li>

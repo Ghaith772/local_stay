@@ -20,6 +20,9 @@ import {
   parseApartmentSearch,
 } from "@/lib/apartments";
 import { cities, cityHref } from "@/lib/cities";
+import { retreatLabel } from "@/lib/retreat-content";
+import { parseRetreatSearch, retreatCatalogHref, retreatPropertyHref } from "@/lib/retreat-search";
+import { retreatById } from "@/lib/retreats";
 
 type PropertyPageProps = {
   params: Promise<{ id: string }>;
@@ -27,44 +30,51 @@ type PropertyPageProps = {
 };
 
 export async function generateMetadata({ params }: PropertyPageProps): Promise<Metadata> {
-  const apartment = apartmentById((await params).id);
-  if (!apartment) return { title: "الإقامة غير موجودة" };
+  const { id } = await params;
+  const retreat = retreatById(id);
+  const property = apartmentById(id) ?? retreat;
+  if (!property) return { title: "الإقامة غير موجودة" };
 
   return {
-    title: apartment.title,
-    description: apartment.description,
-    alternates: { canonical: apartmentHref(apartment.id) },
+    title: property.title,
+    description: property.description,
+    alternates: { canonical: retreat ? retreatPropertyHref(id) : apartmentHref(id) },
   };
 }
 
 export default async function PropertyPage({ params, searchParams }: PropertyPageProps) {
-  const apartment = apartmentById((await params).id);
-  if (!apartment) notFound();
+  const { id } = await params;
+  const retreat = retreatById(id);
+  const property = apartmentById(id) ?? retreat;
+  if (!property) notFound();
 
-  const search = parseApartmentSearch(await searchParams);
-  const listingsHref = `${apartmentsHref(search.values)}#property-results`;
-  const city = cities.find(({ governorate }) => governorate === apartment.governorate);
+  const rawSearch = await searchParams;
+  const catalogHref = retreat
+    ? retreatCatalogHref(retreat.category, parseRetreatSearch(retreat.category, rawSearch).values)
+    : apartmentsHref(parseApartmentSearch(rawSearch).values);
+  const listingsHref = `${catalogHref}#property-results`;
+  const city = cities.find(({ governorate }) => governorate === property.governorate);
 
   return (
-    <article className="property-page" data-city-theme={city?.theme ?? "brand"}>
+    <article className="property-page" data-city-theme={retreat ? undefined : city?.theme ?? "brand"} data-retreat-theme={retreat?.category}>
       <Container className="property-shell">
-        <PropertyBreadcrumbs title={apartment.title} listingsHref={listingsHref} />
+        <PropertyBreadcrumbs title={property.title} listingsHref={listingsHref} categoryLabel={retreat ? retreatLabel(retreat.category) : undefined} />
         <header className="property-heading">
           <Badge className="property-demo">إقامة توضيحية</Badge>
-          <h1>{apartment.title}</h1>
-          <p><PropertyIcon name="pin" /> {formatLocation(apartment)}</p>
+          <h1>{property.title}</h1>
+          <p><PropertyIcon name="pin" /> {formatLocation(property)}</p>
         </header>
 
-        <PropertyGallery key={apartment.id} images={apartmentGallery(apartment.id)} />
+        <PropertyGallery key={id} images={retreat?.images ?? apartmentGallery(id)} subject={retreat ? "نموذج الإقامة" : undefined} />
 
         <div className="property-content">
-          <PropertyOverview apartment={apartment} />
+          <PropertyOverview property={property} />
           <div className="property-summary-slot">
-            <PropertyStaySummary apartment={apartment} listingsHref={listingsHref} />
+            <PropertyStaySummary property={property} listingsHref={listingsHref} />
           </div>
           <div className="property-extra">
-            <PropertyAmenities amenities={apartment.amenities} />
-            <PropertyLocation apartment={apartment} cityHref={city ? cityHref(city.slug) : undefined} />
+            <PropertyAmenities amenities={property.amenities} />
+            <PropertyLocation property={property} cityHref={city ? cityHref(city.slug) : undefined} />
           </div>
         </div>
       </Container>

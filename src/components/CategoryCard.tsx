@@ -10,7 +10,7 @@ export type CategoryCardProps = {
   image: string | null;
 };
 
-export function CategoryCard({ id, label, description, href, image }: CategoryCardProps) {
+export function CategoryCard({ label, description, href, image }: CategoryCardProps) {
   return (
     <article className="home-category-card" data-home-reveal="">
       <Link href={href} className="home-category-link">
@@ -23,7 +23,7 @@ export function CategoryCard({ id, label, description, href, image }: CategoryCa
           <div>
             <h3>{label}</h3>
             <p>{description}</p>
-            <span className="home-category-state">{id === "apartments" ? "تصفّح النماذج" : "غير متاح حالياً"}</span>
+            <span className="home-category-state">تصفّح النماذج</span>
           </div>
           <span className="home-card-arrow" aria-hidden="true">←</span>
         </div>

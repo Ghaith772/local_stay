@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { formatNumber } from "@/lib/apartments";
 
-export function PropertyGallery({ images }: { images: readonly string[] }) {
+export function PropertyGallery({ images, subject = "إقامة مفروشة" }: { images: readonly string[]; subject?: string }) {
   const headingId = useId();
   const viewerId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -76,7 +76,7 @@ export function PropertyGallery({ images }: { images: readonly string[] }) {
             </div>
           ) : null}
           <figcaption className="property-gallery-caption">
-            {additional.length ? "صور توضيحية لإقامة مفروشة." : "صورة توضيحية لإقامة مفروشة."}
+            {`${additional.length ? "صور توضيحية" : "صورة توضيحية"} ل${subject}.`}
           </figcaption>
         </figure>
       ) : (
@@ -93,7 +93,7 @@ export function PropertyGallery({ images }: { images: readonly string[] }) {
         </div>
         {active && viewedImage ? (
           <div className="property-viewer-image">
-            <Image key={viewedImage} src={viewedImage} alt="مشهد توضيحي لإقامة مفروشة" fill sizes="(min-width: 64rem) 60vw, 94vw" onError={() => markUnavailable(viewedImage)} />
+            <Image key={viewedImage} src={viewedImage} alt={`مشهد توضيحي ل${subject}`} fill sizes="(min-width: 64rem) 60vw, 94vw" onError={() => markUnavailable(viewedImage)} />
           </div>
         ) : <p className="property-viewer-missing">الصورة غير متوفرة</p>}
         {available.length > 1 ? (
