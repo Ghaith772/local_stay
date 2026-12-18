@@ -7,8 +7,12 @@ import { Badge } from "@/components/Badge";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { Container } from "@/components/Container";
+import { RetreatCatalog } from "@/components/RetreatCatalog";
 import { categories } from "@/lib/categories";
 import { categoryLinks } from "@/lib/nav";
+import { retreatContent, retreatLabel } from "@/lib/retreat-content";
+import { parseRetreatSearch } from "@/lib/retreat-search";
+import { isRetreatCategory } from "@/lib/retreats";
 import {
   apartmentById,
   apartmentCategory,
@@ -38,6 +42,9 @@ function firstParam(value: string | string[] | undefined): string {
 
 export async function generateMetadata({ searchParams }: PropertiesPageProps): Promise<Metadata> {
   const category = firstParam((await searchParams).category);
+  if (isRetreatCategory(category)) {
+    return { title: retreatLabel(category), description: retreatContent[category].intro };
+  }
   if (category !== apartmentCategory) {
     return { title: "العقارات" };
   }
@@ -93,6 +100,9 @@ function ApartmentDetail({ apartment, closeHref }: { apartment: Apartment; close
 export default async function PropertiesPage({ searchParams }: PropertiesPageProps) {
   const raw = await searchParams;
   const category = firstParam(raw.category);
+  if (isRetreatCategory(category)) {
+    return <RetreatCatalog category={category} search={parseRetreatSearch(category, raw)} />;
+  }
   const selectedCategory = categoryLinks.find((item) => item.id === category);
   const bannerImage = categories.find((item) => item.id === category)?.image ?? "/images/home/category-apartments.webp";
   const apartmentsPath = apartmentsHref(emptyApartmentFilters());
@@ -134,7 +144,7 @@ export default async function PropertiesPage({ searchParams }: PropertiesPagePro
         <nav className="catalog-categories" aria-label="نوع العقار">
           {categoryLinks.map((item) => (
             <Link key={item.id} href={item.href} aria-current={item.id === category ? "page" : undefined}>
-              {item.label}{item.id !== apartmentCategory ? <small>غير متاح حالياً</small> : null}
+              {item.label}
             </Link>
           ))}
         </nav>
@@ -197,8 +207,8 @@ export default async function PropertiesPage({ searchParams }: PropertiesPagePro
         ) : (
           <section className="catalog-state">
             <span className="catalog-state-mark" aria-hidden="true" />
-            <h2>{selectedCategory ? "هذا القسم غير متاح حالياً" : "الشقق والمنازل هي القسم المتاح حالياً"}</h2>
-            <p>يمكنك تصفّح نماذج الشقق والمنازل حسب المحافظة ومدة الإيجار والسعر.</p>
+            <h2>اختر نوع إقامتك</h2>
+            <p>تصفّح نماذج الشقق والمنازل في المدن، أو اختر المزارع والشاليهات للعطلات.</p>
             <Button href={apartmentsPath}>تصفّح الشقق والمنازل</Button>
           </section>
         )}

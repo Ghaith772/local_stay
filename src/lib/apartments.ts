@@ -20,7 +20,7 @@ export const locations = [
   { governorate: "طرطوس", cities: ["كورنيش طرطوس"] },
 ] as const;
 
-export type Apartment = {
+export type PropertyStay = {
   id: string;
   title: string;
   description: string;
@@ -34,6 +34,9 @@ export type Apartment = {
   bathrooms: number;
   amenities: string[];
   rentTypes: RentType[];
+};
+
+export type Apartment = PropertyStay & {
   featured: boolean;
   /** مجموعة نماذج للإقامة القصيرة، وليست توافراً حقيقياً. */
   sampleShortStay: boolean;
@@ -631,9 +634,9 @@ export function formatMatchCount(value: number): string {
   return `${formatNumber(value)} شقة مطابقة للبحث`;
 }
 
-export function formatLocation(apartment: Apartment): string {
-  const place = apartment.neighborhood === apartment.city ? apartment.city : `${apartment.city}، ${apartment.neighborhood}`;
-  return `${place} — ${apartment.governorate}`;
+export function formatLocation({ city, neighborhood, governorate }: Pick<PropertyStay, "city" | "neighborhood" | "governorate">): string {
+  const place = neighborhood === city ? city : `${city}، ${neighborhood}`;
+  return `${place} — ${governorate}`;
 }
 
 export function formatRentTypes(types: RentType[]): string {
